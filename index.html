@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SYSTEM-X</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body, html {
+            height: 100%; overflow: hidden;
+            background: #000;
+            color: #fff;
+            font-family: 'Courier New', monospace;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Tela Principal - Minimalista */
+        #main-screen {
+            text-align: center;
+            padding: 30px;
+            border: 1px solid #fff;
+            width: 90%;
+            max-width: 480px;
+            background: #000;
+            z-index: 10;
+            opacity: 1;
+            transition: all 0.7s ease;
+            box-shadow: 0 0 10px rgba(255,255,255,0.1);
+        }
+
+        h1 {
+            font-size: 2.6em;
+            letter-spacing: 3px;
+            margin-bottom: 8px;
+            font-weight: 100;
+        }
+
+        h2 {
+            font-size: 1.5em;
+            margin: 12px 0;
+            font-weight: 300;
+            opacity: 0.8;
+        }
+
+        input[type="tel"] {
+            width: 100%;
+            padding: 14px;
+            margin: 18px 0;
+            background: #111;
+            border: 1px solid #444;
+            color: #fff;
+            font-size: 1.3em;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+        }
+
+        input::placeholder {
+            color: #666;
+            font-style: italic;
+        }
+
+        button {
+            background: transparent;
+            color: #fff;
+            border: 1px solid #fff;
+            padding: 12px 40px;
+            font-size: 1.4em;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+            transition: all 0.4s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #fff;
+            color: #000;
+            box-shadow: 0 0 15px #fff;
+        }
+
+        /* Tela RAID - Matrix Puro */
+        #raid-screen {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #000;
+            z-index: 9999;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        canvas#matrix {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0;
+            transition: opacity 1.2s ease;
+        }
+
+        .raid-content {
+            z-index: 10;
+            text-align: center;
+            color: #fff;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 1s ease;
+        }
+
+        .raid-content h1 {
+            font-size: 3.2em;
+            letter-spacing: 4px;
+            font-weight: 100;
+            animation: flicker 2s infinite;
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 1; text-shadow: 0 0 10px #fff; }
+            50% { opacity: 0.7; text-shadow: none; }
+        }
+
+        /* Barra de progresso minimalista */
+        .progress-container {
+            width: 70%;
+            max-width: 400px;
+            height: 4px;
+            background: #222;
+            margin: 30px auto;
+            overflow: hidden;
+            border: 1px solid #444;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: #fff;
+            animation: loading 3s infinite ease-in-out;
+        }
+
+        @keyframes loading {
+            0% { width: 0%; background: #fff; }
+            70% { width: 80%; background: #ccc; }
+            100% { width: 100%; background: #888; }
+        }
+
+        .progress-text {
+            margin-top: 15px;
+            font-size: 1.2em;
+            letter-spacing: 2px;
+            opacity: 0.7;
+            font-weight: 300;
+        }
+
+        /* Transição Glitch (preto e branco) */
+        .glitch-transition {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #000;
+            z-index: 9998;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .glitch-transition.active {
+            animation: glitchBW 1.3s ease forwards;
+        }
+
+        @keyframes glitchBW {
+            0% { opacity: 1; clip-path: inset(0 0 0 0); }
+            15% { clip-path: inset(5% 0 90% 0); }
+            30% { clip-path: inset(80% 0 15% 0); }
+            45% { clip-path: inset(30% 0 60% 0); }
+            60% { clip-path: inset(95% 0 3% 0); }
+            100% { opacity: 0; }
+        }
+
+        .scanline {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(transparent, rgba(255,255,255,0.05), transparent);
+            animation: scan 1.8s linear infinite;
+            pointer-events: none;
+            opacity: 0;
+            z-index: 100;
+        }
+
+        @keyframes scan {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Transição -->
+    <div class="glitch-transition" id="glitch"></div>
+    <div class="scanline" id="scanline"></div>
+
+    <!-- Tela 1 -->
+    <div id="main-screen">
+        <h1>SYSTEM-X</h1>
+        <h2>KILL NUMBER</h2>
+        <p>Adicionar número:</p>
+        <input type="tel" id="phone" placeholder="TARGET ACQUISITION" autocomplete="off">
+        <br>
+        <button onclick="startRaid()">RAIDAR</button>
+    </div>
+
+    <!-- Tela 2 - RAID -->
+    <div id="raid-screen">
+        <canvas id="matrix"></canvas>
+        <div class="raid-content">
+            <h1>RAIDANDO...</h1>
+            <div class="progress-container">
+                <div class="progress-bar"></div>
+            </div>
+            <p class="progress-text">SISTEMA COMPROMETIDO</p>
+        </div>
+    </div>
+
+    <script>
+        function startRaid() {
+            const phone = document.getElementById('phone').value.trim();
+            if (!phone) {
+                alert('TARGET REQUIRED');
+                return;
+            }
+
+            const glitch = document.getElementById('glitch');
+            const scanline = document.getElementById('scanline');
+            const main = document.getElementById('main-screen');
+            const raid = document.getElementById('raid-screen');
+            const matrix = document.getElementById('matrix');
+            const content = raid.querySelector('.raid-content');
+
+            glitch.classList.add('active');
+            scanline.style.opacity = '1';
+
+            setTimeout(() => {
+                main.style.opacity = '0';
+                main.style.transform = 'scale(0.98)';
+            }, 300);
+
+            setTimeout(() => {
+                raid.style.display = 'flex';
+                raid.style.opacity = '1';
+                matrix.style.opacity = '1';
+                content.style.opacity = '1';
+                content.style.transform = 'translateY(0)';
+                initMatrix();
+            }, 900);
+
+            setTimeout(() => {
+                scanline.style.opacity = '0';
+            }, 2200);
+        }
+
+        // Matrix Rain - PRETO E BRANCO PURO
+        function initMatrix() {
+            const canvas = document.getElementById('matrix');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const chars = "01";
+            const fontSize = 14;
+            const columns = Math.floor(canvas.width / fontSize);
+            const drops = Array(columns).fill(1);
+
+            function draw() {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.04)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#fff';
+                ctx.font = `${fontSize}px monospace`;
+
+                for (let i = 0; i < drops.length; i++) {
+                    const text = chars[Math.floor(Math.random() * chars.length)];
+                    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                    if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                        drops[i] = 0;
+                    }
+                    drops[i]++;
+                }
+            }
+            setInterval(draw, 33);
+        }
+
+        window.addEventListener('resize', () => {
+            const canvas = document.getElementById('matrix');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
